@@ -95,11 +95,19 @@ as the `gerrit-reviewer-bot` tool, scheduled via `k8s-jobs.yaml`.
 
 To get access, request membership at https://toolsadmin.wikimedia.org/tools/id/gerrit-reviewer-bot.
 
-To deploy changes:
+To deploy changes, log in to Toolforge, become the tool and run the deploy
+script:
 
 ``` bash
 ssh <your-wikitech-username>@login.toolforge.org
 become gerrit-reviewer-bot
+cd ~/src/gerrit-reviewer-bot
+./deploy.sh
+```
+
+The script runs the steps below, which you can also run by hand:
+
+``` bash
 cd ~/src/gerrit-reviewer-bot
 git pull
 ~/venv-tf-python313/bin/pip install -r requirements.txt
