@@ -1,7 +1,7 @@
 import logging
 
 import gerrit_rest
-import pop3bot
+import gerrit_reviewer_bot
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -64,7 +64,9 @@ def test_new_changes_since_empty():
 
 def test_fetch_rest_changesets_returns_changes_and_timestamp():
     g = RecordingGerrit([_change(1, "2024-06-01 00:00:00", "Ia")])
-    changesets, next_timestamp = pop3bot.fetch_rest_changesets(g, "2024-01-01 00:00:00")
+    changesets, next_timestamp = gerrit_reviewer_bot.fetch_rest_changesets(
+        g, "2024-01-01 00:00:00"
+    )
 
     assert [c["change_id"] for c in changesets] == ["Ia"]
     # next_timestamp is a fresh "YYYY-MM-DD HH:MM:SS" stamp to persist.
@@ -94,13 +96,15 @@ class _FakeGerrit:
 def test_process_rest_changesets_readonly_does_not_add(monkeypatch):
     calls: list = []
     monkeypatch.setattr(
-        pop3bot, "add_reviewers", lambda cid, revs: calls.append((cid, revs))
+        gerrit_reviewer_bot,
+        "add_reviewers",
+        lambda cid, revs: calls.append((cid, revs)),
     )
 
     rf = StubReviewerFactory(["alice"])
     changesets = [_change(1, "2024-06-01 00:00:00", "Ia")]
 
-    results = pop3bot.process_rest_changesets(
+    results = gerrit_reviewer_bot.process_rest_changesets(
         _FakeGerrit(), rf, changesets, authoritative=False
     )
 
@@ -111,13 +115,15 @@ def test_process_rest_changesets_readonly_does_not_add(monkeypatch):
 def test_process_rest_changesets_authoritative_adds(monkeypatch):
     calls: list = []
     monkeypatch.setattr(
-        pop3bot, "add_reviewers", lambda cid, revs: calls.append((cid, revs))
+        gerrit_reviewer_bot,
+        "add_reviewers",
+        lambda cid, revs: calls.append((cid, revs)),
     )
 
     rf = StubReviewerFactory(["bob"])
     changesets = [_change(1, "2024-06-01 00:00:00", "Ib")]
 
-    results = pop3bot.process_rest_changesets(
+    results = gerrit_reviewer_bot.process_rest_changesets(
         _FakeGerrit(acted=False), rf, changesets, authoritative=True
     )
 
@@ -129,13 +135,15 @@ def test_process_rest_changesets_skips_when_bot_already_acted(monkeypatch):
     """Act-once guard (T267787): do not re-add if the bot already acted."""
     calls: list = []
     monkeypatch.setattr(
-        pop3bot, "add_reviewers", lambda cid, revs: calls.append((cid, revs))
+        gerrit_reviewer_bot,
+        "add_reviewers",
+        lambda cid, revs: calls.append((cid, revs)),
     )
 
     rf = StubReviewerFactory(["bob"])
     changesets = [_change(1, "2024-06-01 00:00:00", "Ib")]
 
-    results = pop3bot.process_rest_changesets(
+    results = gerrit_reviewer_bot.process_rest_changesets(
         _FakeGerrit(acted=True), rf, changesets, authoritative=True
     )
 

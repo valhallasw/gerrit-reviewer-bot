@@ -108,8 +108,8 @@ class GerritREST:
         Keyed on *update* time (not creation) so that a change which was
         created WIP and later marked ready for review is surfaced — see
         T267787. Callers must guard against re-processing a change the bot has
-        already acted on (see pop3bot's act-once check), because an update-based
-        query re-sees a change on every modification.
+        already acted on (see gerrit_reviewer_bot's act-once check), because an
+        update-based query re-sees a change on every modification.
         """
         changes = self.changes(
             q=f'status:open -is:wip after:"{last_timestamp}"',

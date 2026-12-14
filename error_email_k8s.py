@@ -7,7 +7,7 @@ import config
 
 
 def log(text: str) -> None:
-    """Print a line prefixed with a UTC timestamp (matching pop3bot's format)."""
+    """Print a line prefixed with a UTC timestamp (matching the bot's format)."""
     ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%SZ")
     print(f"{ts} {text}")
 

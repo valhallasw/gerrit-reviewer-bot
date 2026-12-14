@@ -3,8 +3,7 @@ Gerrit reviewer bot for WMF's Gerrit.
 This bot reads reviewers from https://www.mediawiki.org/wiki/Git/Reviewers and
 adds them to changes in Gerrit.
 
-Changes are read from SSH ('add_reviewers.py'), POP3 ('pop3bot.py'), or the Gerrit REST API ('pop3bot.py' with
-`changeset_source = 'rest'`).
+Changes are read from the Gerrit REST API ('gerrit_reviewer_bot.py').
 
 Reporting issues
 ----------------
@@ -38,9 +37,9 @@ automatically (`requirements-dev.txt` includes `pre-commit`):
 
 The main algorithm for determining reviewers is the ReviewerFactory in
 add_reviewer.py. gerrit_rest.py contains basic functionality for accessing
-the Gerrit REST API. pop3bot.py reads Gerrit mails from a POP3 mailbox,
-retrieves the corresponding changes using the REST API, determines reviewers
-using the ReviewerFactory and finally adds reviewers via SSH.
+the Gerrit REST API. gerrit_reviewer_bot.py retrieves new changes using the REST API,
+determines reviewers using the ReviewerFactory and finally adds reviewers via
+SSH.
 
 Changes in the ReviewerFactory can best be tested using pytest. If
 more information is required from Gerrit, try to do this using options to the
@@ -53,15 +52,13 @@ Runtime configuration is split between environment variables and `config.py`.
 Copy `config.py.example` to `config.py` and fill in the values. This file is
 not committed to the repository as it contains credentials.
 
-| Setting            | Description                                                                                                                                                                                                                                                                                         |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `username`         | POP3 mailbox username                                                                                                                                                                                                                                                                               |
-| `password`         | POP3 mailbox password                                                                                                                                                                                                                                                                               |
-| `pophost`          | POP3 server hostname                                                                                                                                                                                                                                                                                |
-| `smtp_host`        | SMTP server for error emails                                                                                                                                                                                                                                                                        |
-| `error_mail_from`  | Sender address for error emails                                                                                                                                                                                                                                                                     |
-| `error_mail_to`    | Recipient(s) for error emails (comma-separated)                                                                                                                                                                                                                                                     |
-| `changeset_source` | Changeset source: `pop3` (default), `both`, or `rest`. `both` runs the REST API track in read-only mode alongside POP3 for comparison. `rest` uses the REST API as the authoritative source. When switching to `both` or `rest`, `last_change_number.txt` is seeded automatically on the first run. |
+| Setting           | Description                                     |
+|-------------------|-------------------------------------------------|
+| `smtp_host`       | SMTP server for error emails                    |
+| `error_mail_from` | Sender address for error emails                 |
+| `error_mail_to`   | Recipient(s) for error emails (comma-separated) |
+
+On the first run, `last_change_timestamp.txt` is seeded automatically.
 
 The following environment variables are also supported:
 

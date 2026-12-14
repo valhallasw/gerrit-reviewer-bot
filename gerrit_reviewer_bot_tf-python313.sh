@@ -26,6 +26,6 @@ else
 fi
 
 export PYTHONIOENCODING=utf-8
-timeout 1h "$HOME/venv-tf-python313/bin/python" pop3bot.py
+timeout 1h "$HOME/venv-tf-python313/bin/python" gerrit_reviewer_bot.py
 
 echo Done.
