@@ -2,8 +2,8 @@
 # Pinned here (rather than inline in CI) so Dependabot's pip ecosystem can
 # propose updates.
 -r requirements.txt
-ruff==0.17.6
+ruff==0.17.7
 pytest==9.2.0
-mypy==2.4.1
+mypy==2.5.0
 types-requests==2.33.0.20261030
 pre-commit==4.7.0
